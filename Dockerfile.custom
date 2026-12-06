@@ -1,0 +1,35 @@
+# --- 第一阶段：云端编译环境 ---
+FROM debian:bookworm-slim AS builder
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential cmake git libmariadb-dev libpcre3-dev zlib1g-dev ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY . .
+
+# 匹配你的 20250716 客户端（如需复兴前模式，在 configure 后加 --enable-prere）
+ARG PACKETVER=20250716
+RUN ./configure --enable-packetver=${PACKETVER} && make -j$(nproc) server
+
+# --- 第二阶段：极简生产运行环境 ---
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libmariadb3 libpcre3 zlib1g procps ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /rathena
+
+# 仅复制编译好的二进制程序与默认配置/脚本目录
+COPY --from=builder /build/login-server /build/char-server /build/map-server /build/athena-start ./
+COPY --from=builder /build/conf ./conf
+COPY --from=builder /build/db ./db
+COPY --from=builder /build/npc ./npc
+COPY --from=builder /build/sql-files ./sql-files
+
+RUN mkdir -p ./log && chmod +x ./athena-start
+
+CMD ["./athena-start", "watch"]
