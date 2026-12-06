@@ -9,11 +9,12 @@ on:
       - 'configure'
       - 'Dockerfile.custom'
       - '.github/workflows/docker-build.yml'
-  workflow_dispatch: # 允许在 GitHub 网页端手动点击运行
+  workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  # 直接固定为全小写，避免用户名大写字母 W 导致 buildx 报错
+  IMAGE_NAME: yangws29/rathena
 
 jobs:
   build-and-push:
@@ -39,6 +40,7 @@ jobs:
           context: .
           file: ./Dockerfile.custom
           push: true
-          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:20250716,${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          # 标签永远只打在 latest 上
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           build-args: |
-            PACKETVER=20250716
+            PACKETVER=20250617
