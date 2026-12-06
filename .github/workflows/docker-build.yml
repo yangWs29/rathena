@@ -43,4 +43,4 @@ jobs:
           # 标签永远只打在 latest 上
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           build-args: |
-            PACKETVER=20250617
+            PACKETVER=20250716
