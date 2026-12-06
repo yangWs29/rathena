@@ -36,12 +36,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /rathena
 
-COPY --from=builder /build/login-server /build/char-server /build/map-server /build/athena-start ./
+# 补充复制 function.sh（athena-start 运行必需）
+COPY --from=builder /build/login-server /build/char-server /build/map-server /build/web-server /build/athena-start /build/function.sh ./
 COPY --from=builder /build/conf ./conf
 COPY --from=builder /build/db ./db
 COPY --from=builder /build/npc ./npc
 COPY --from=builder /build/sql-files ./sql-files
 
-RUN mkdir -p ./log && chmod +x ./athena-start
+RUN mkdir -p ./log && chmod +x ./athena-start ./function.sh
 
 CMD ["./athena-start", "watch"]
+
